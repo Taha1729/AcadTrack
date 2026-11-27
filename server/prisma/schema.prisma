@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Semester {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  startDate DateTime @db.Date
+  endDate   DateTime @db.Date
+  isActive  Boolean  @default(false)
+  courses   Course[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([startDate])
+}
+
+model Course {
+  id         String            @id @default(uuid()) @db.Uuid
+  semesterId String            @db.Uuid
+  name       String
+  code       String?
+  credits    Int?
+  semester   Semester          @relation(fields: [semesterId], references: [id], onDelete: Cascade)
+  attendance AttendanceRecord[]
+  assessments Assessment[]
+  syllabus   CourseSyllabus?
+  resources  CourseResource[]
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  @@index([semesterId])
+}
+
+model AttendanceRecord {
+  id        String   @id @default(uuid()) @db.Uuid
+  courseId  String   @db.Uuid
+  classDate DateTime @db.Date
+  attended  Boolean
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([courseId, classDate])
+}
+
+model Assessment {
+  id            String   @id @default(uuid()) @db.Uuid
+  courseId      String   @db.Uuid
+  name          String
+  type          String
+  marksObtained Decimal? @db.Decimal(8, 2)
+  maxMarks      Decimal? @db.Decimal(8, 2)
+  course        Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([courseId])
+}
+
+model CourseSyllabus {
+  id              String        @id @default(uuid()) @db.Uuid
+  courseId        String        @unique @db.Uuid
+  courseDescription String?
+  course          Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  units           SyllabusUnit[]
+  updatedAt       DateTime      @updatedAt
+}
+
+model SyllabusUnit {
+  id        String          @id @default(uuid()) @db.Uuid
+  syllabusId String         @db.Uuid
+  title     String
+  position  Int             @default(0)
+  syllabus  CourseSyllabus  @relation(fields: [syllabusId], references: [id], onDelete: Cascade)
+  topics    SyllabusTopic[]
+
+  @@index([syllabusId, position])
+}
+
+model SyllabusTopic {
+  id       String             @id @default(uuid()) @db.Uuid
+  unitId   String             @db.Uuid
+  title    String
+  position Int                @default(0)
+  unit     SyllabusUnit       @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  subtopics SyllabusSubtopic[]
+
+  @@index([unitId, position])
+}
+
+model SyllabusSubtopic {
+  id       String        @id @default(uuid()) @db.Uuid
+  topicId  String        @db.Uuid
+  title    String
+  position Int           @default(0)
+  topic    SyllabusTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@index([topicId, position])
+}
+
+model CourseResource {
+  id          String   @id @default(uuid()) @db.Uuid
+  courseId    String   @db.Uuid
+  title       String
+  resourceType String  @default("other")
+  author      String?
+  url         String?
+  description String?
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([courseId])
+}
