@@ -63,7 +63,7 @@ export default function App() {
         <span className="eyebrow">YOUR STUDY SPACE</span>
       </header>
       <div className="public-notice">
-        This app has no sign-in. Anyone who discovers its public URL may be able to view or change its data.
+        For personal use only.
       </div>
 
       {error && (
